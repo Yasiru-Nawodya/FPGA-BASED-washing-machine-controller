@@ -116,6 +116,24 @@ module washing_fsm_tb;
         end
     endtask
 
+    task pulse_prog_up;
+        begin
+            @(negedge clk);
+            prog_up = 1'b1;
+            @(negedge clk);
+            prog_up = 1'b0;
+        end
+    endtask
+
+    task pulse_prog_down;
+        begin
+            @(negedge clk);
+            prog_down = 1'b1;
+            @(negedge clk);
+            prog_down = 1'b0;
+        end
+    endtask
+
     task pulse_confirm;
         begin
             @(negedge clk);
@@ -235,6 +253,47 @@ module washing_fsm_tb;
 
         pulse_confirm;
         check_cond(state == S_IDLE, "return to IDLE after COMPLETE");
+
+        // Test 2: Quick Wash (P1), Heavy Wash (P3), and mid-cycle Reset
+        $display("--- Test 2: Quick Wash (P1), Heavy Wash (P3), and Reset ---");
+        pulse_prog_down;
+        check_cond(state == S_PROGRAM_SELECT, "enter PROGRAM_SELECT");
+        check_cond(prog_sel == PROG_QUICK, "selected P1 Quick Wash");
+
+        pulse_confirm;
+        wait_for_state(S_FILL, 5);
+        check_cond(stage_time == 8'd6, "Quick fill time = 6");
+
+        do_reset;
+        check_cond(state == S_IDLE, "mid-cycle reset to IDLE");
+
+        pulse_prog_up;
+        check_cond(prog_sel == PROG_HEAVY, "selected P3 Heavy Wash");
+        pulse_confirm;
+        wait_for_state(S_FILL, 5);
+        check_cond(stage_time == 8'd12, "Heavy fill time = 12");
+
+        water_level = WL_NORMAL;
+        wait_for_state(S_WASH, 20);
+        check_cond(stage_time == 8'd45, "Heavy wash time = 45");
+
+        do_reset;
+        check_cond(state == S_IDLE, "reset after Heavy Wash check");
+
+        // Test 3: Spin Only (P4) skips FILL, WASH, DRAIN, RINSE
+        $display("--- Test 3: Spin Only (P4) ---");
+        water_level = WL_EMPTY;
+        pulse_prog_up;
+        pulse_prog_up;
+        check_cond(prog_sel == PROG_SPIN, "selected P4 Spin Only");
+
+        pulse_confirm;
+        wait_for_state(S_SPIN, 5);
+        check_cond(motor_mode == MOTOR_SPIN, "Spin Only enters SPIN directly");
+        check_cond(stage_time == 8'd20, "Spin Only time = 20");
+
+        wait_for_state(S_COMPLETE, 30);
+        check_cond(cycle_done == 1'b1, "Spin Only completes");
 
         #20;
         if (errors == 0)
