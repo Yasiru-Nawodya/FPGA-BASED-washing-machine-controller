@@ -1,5 +1,23 @@
 # FPGA-Based Automatic Washing Machine Controller
 
+## Member 4: Nexys A7 user interface
+
+Use `washing_machine_top` as the Vivado design top and add `constraints/nexys_a7.xdc`.
+The centre button starts or pauses the cycle, up/down changes programmes, right
+confirms, and left resets. The display reads `P2 S4 030` for programme 2,
+wash state 4, and 30 seconds remaining in the current stage. LED6 indicates
+pause or an open door while the controller is waiting to start.
+
+The board wrapper currently uses switches for door and water-level inputs.
+During timer integration, drive `timer_done` from the timer's completion output
+and `remaining_seconds` from its live 8-bit countdown. Assert `remaining_valid` when the countdown should
+be displayed. Until then, the display shows `---` for time and the FSM waits
+in its first timed stage. During sensor integration, include the sensor fault
+signal in `warning` to show it on LED6.
+
+Add `sim/member4_ui_tb.v` as a simulation source and select `member4_ui_tb`
+as the simulation top to check the button, LED, and display logic independently.
+
 FPGA-Based Automatic Washing Machine Controller with Multiple Programmes and Fault Handling, developed in Verilog HDL for the Digilent Nexys A7 board (Phase 1).
 
 ## Repository Structure
