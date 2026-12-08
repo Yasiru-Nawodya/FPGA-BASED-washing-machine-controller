@@ -12,14 +12,22 @@ FPGA-Based Automatic Washing Machine Controller with Multiple Programmes and Fau
 │   ├── washing_machine_top.v    # Top-level board wrapper for Phase 1 integration
 │   ├── washing_fsm.v            # Member 1: Main 10-state FSM
 │   ├── programme_controller.v   # Member 1: P1-P4 selection and stage durations
-│   └── cycle_controller.v       # Member 1: Wrapper connecting FSM and programme controller
+│   ├── cycle_controller.v       # Member 1: Wrapper connecting FSM and programme controller
+│   ├── timer_controller.v       # Member 2: Stage countdown timer and 1 Hz tick
+│   ├── motor_controller.v       # Member 2: Drum wash (CW/CCW) and spin controller
+│   ├── water_controller.v       # Member 2: Water inlet valve controller
+│   └── pump_controller.v        # Member 2: Drain pump controller
 ├── sim/
-│   └── washing_fsm_tb.v         # Member 1: Simulation testbench
+│   ├── washing_fsm_tb.v         # Member 1: Main FSM and programme testbench
+│   ├── timer_controller_tb.v    # Member 2: Stage timing and pause testbench
+│   ├── motor_controller_tb.v    # Member 2: Motor direction and spin testbench
+│   └── water_pump_tb.v          # Member 2: Water inlet and drain pump testbench
 ├── constraints/
 │   └── nexys_a7.xdc             # Nexys A7 pin assignments
 └── docs/
     ├── architecture.md          # System block diagram and team I/O mapping
-    └── fsm_design.md            # State diagram, transition table, and module interface
+    ├── fsm_design.md            # Member 1: State diagram, transition table, and interface
+    └── actuators_design.md      # Member 2: Timing and actuator design notes
 ```
 
 *(Modules from Members 2, 3, and 4 and the Nexys A7 `.xdc` constraints file will be added during integration.)*
