@@ -1,2 +1,41 @@
-# fpga-washing machine controller
-FPGA- Based Automatic Washing Machine Controller with Multiple Programmes and Fault Handling
+# FPGA-Based Automatic Washing Machine Controller
+
+FPGA-Based Automatic Washing Machine Controller with Multiple Programmes and Fault Handling, developed in Verilog HDL for the Digilent Nexys A7 board (Phase 1).
+
+## Repository Structure
+
+```text
+.
+├── src/
+│   ├── programme_controller.v   # Member 1: P1-P4 selection and stage durations
+│   ├── washing_fsm.v            # Member 1: Main 10-state FSM
+│   └── cycle_controller.v       # Member 1: Top wrapper connecting FSM and programme controller
+├── sim/
+│   └── washing_fsm_tb.v         # Member 1: Simulation testbench
+└── docs/
+    └── fsm_design.md            # State diagram, transition table, and module interface
+```
+
+*(Modules from Members 2, 3, and 4 and the Nexys A7 `.xdc` constraints file will be added during integration.)*
+
+## Phase 1 Team Allocation
+
+| Member | Subsystem | Workload |
+|---|---|---|
+| Member 1 | Main FSM & Programme Control | 30% |
+| Member 2 | Timing & Actuator Control | 30% |
+| Member 3 | Sensors & Cycle Monitoring | 25% |
+| Member 4 | User Interface & Display | 15% |
+
+## How to Import and Simulate in Vivado
+
+1. Open Vivado and click **Create Project** -> **RTL Project** (check *Do not specify sources at this time*).
+2. Place the Vivado project inside a local `vivado_proj/` folder (ignored by `.gitignore`).
+3. Select the Nexys A7 FPGA part:
+   - Nexys A7-100T: `xc7a100tcsg324-1`
+   - Nexys A7-50T: `xc7a50tcsg324-1`
+4. Click **Add Sources** (uncheck *Copy sources into project*):
+   - **Design Sources**: add all `.v` files from `src/`
+   - **Simulation Sources**: add `sim/washing_fsm_tb.v`
+5. In the **Sources** window, right-click `washing_fsm_tb` under *Simulation Sources* -> **Set as Top**.
+6. Click **Run Simulation -> Run Behavioral Simulation** to view the waveforms and Tcl Console output.
