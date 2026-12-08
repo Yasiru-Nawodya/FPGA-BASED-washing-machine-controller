@@ -10,15 +10,25 @@ module washing_machine_top #(
     input  wire        btnl,
     input  wire        btnr,
     input  wire [4:0]  sw,
-    output wire [12:0] led
+    output wire [12:0] led,
+    output wire [7:0]  an,
+    output wire [6:0]  seg,
+    output wire        dp
 );
+
+    wire       button_reset;
+    reg        startup_reset = 1'b1;
+    wire       rst = startup_reset || button_reset;
+
+    wire       start_pause;
+    wire       prog_up;
+    wire       prog_down;
+    wire       prog_confirm;
 
     wire       door_closed;
     wire [1:0] water_level;
     wire       sensor_warning;
     wire       sensor_fault;
-    reg        startup_reset = 1'b1;
-    wire       rst = btnl || startup_reset;
 
     wire       timer_load;
     wire       timer_en;
@@ -42,11 +52,28 @@ module washing_machine_top #(
     wire [1:0] prog_sel;
     wire       paused;
     wire       cycle_done;
+    wire       remaining_valid = (state >= 4'd3) && (state <= 4'd8);
+    wire       warning = sensor_warning || sensor_fault;
 
     always @(posedge clk)
         startup_reset <= 1'b0;
 
-    // Member 3: Sensors and Cycle Monitoring
+    // Member 4: Button input debouncing
+    input_controller u_input (
+        .clk          (clk),
+        .btnc         (btnc),
+        .btnu         (btnu),
+        .btnd         (btnd),
+        .btnl         (btnl),
+        .btnr         (btnr),
+        .rst          (button_reset),
+        .start_pause  (start_pause),
+        .prog_up      (prog_up),
+        .prog_down    (prog_down),
+        .prog_confirm (prog_confirm)
+    );
+
+    // Member 3: Sensors and cycle monitoring
     sensor_manager u_sensors (
         .clk                 (clk),
         .rst                 (rst),
@@ -64,14 +91,14 @@ module washing_machine_top #(
         .fault_flags         ()
     );
 
-    // Member 1: Main FSM and Programme Control
+    // Member 1: Main FSM and programme control
     cycle_controller u_cycle_ctrl (
         .clk          (clk),
         .rst          (rst),
-        .start_pause  (btnc),
-        .prog_up      (btnu),
-        .prog_down    (btnd),
-        .prog_confirm (btnr),
+        .start_pause  (start_pause),
+        .prog_up      (prog_up),
+        .prog_down    (prog_down),
+        .prog_confirm (prog_confirm),
         .door_closed  (door_closed),
         .water_level  (water_level),
         .timer_done   (timer_done),
@@ -87,7 +114,7 @@ module washing_machine_top #(
         .cycle_done   (cycle_done)
     );
 
-    // Member 2: Timing and Actuator Control
+    // Member 2: Timing and actuator control
     timer_controller #(
         .CLK_FREQ (CLK_FREQ)
     ) u_timer (
@@ -130,14 +157,28 @@ module washing_machine_top #(
         .pump_on      (pump_on)
     );
 
-    assign led[0]  = 1'b1;
-    assign led[1]  = (state == 4'd3);
-    assign led[2]  = (state == 4'd4);
-    assign led[3]  = (state == 4'd6);
-    assign led[4]  = (state == 4'd5) || (state == 4'd7);
-    assign led[5]  = (state == 4'd8);
-    assign led[6]  = paused || sensor_warning || sensor_fault;
-    assign led[7]  = cycle_done;
+    // Member 4: Status LEDs and 7-segment display
+    led_controller u_leds (
+        .state      (state),
+        .paused     (paused),
+        .warning    (warning),
+        .cycle_done (cycle_done),
+        .led        (led[7:0])
+    );
+
+    sevenseg_controller u_display (
+        .clk               (clk),
+        .rst               (rst),
+        .prog_sel          (prog_sel),
+        .state             (state),
+        .remaining_seconds (time_remaining),
+        .remaining_valid   (remaining_valid),
+        .an                (an),
+        .seg               (seg),
+        .dp                (dp)
+    );
+
+    // Actuator LEDs (Member 2)
     assign led[8]  = motor_cw;
     assign led[9]  = motor_ccw;
     assign led[10] = motor_spin;
