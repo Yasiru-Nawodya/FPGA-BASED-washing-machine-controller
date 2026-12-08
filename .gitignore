@@ -1,0 +1,29 @@
+# Vivado project and build outputs
+vivado_proj/
+*.xpr
+*.jou
+*.log
+*.str
+*.bit
+*.bin
+*.ltx
+*.dcp
+*.wdb
+*.pb
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.srcs/
+.Xil/
+
+# Simulation temporary outputs
+*.vcd
+*.vvp
+sim_out/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
