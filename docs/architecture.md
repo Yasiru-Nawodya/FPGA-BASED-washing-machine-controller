@@ -52,6 +52,6 @@
 ## Board I/O Mapping (Nexys A7)
 
 - **Buttons:** `BTNC` (Start/Pause), `BTNU` (Programme Up), `BTND` (Programme Down), `BTNL` (Reset), `BTNR` (Confirm)
-- **Switches (Phase 1 sensor inputs):** `SW[0]` (`door_closed`), `SW[2:1]` (`water_level`)
+- **Switches (Phase 1 sensor inputs):** `SW[0]` (door closed), `SW[2:1]` (water level), `SW[3]` (overtemperature), `SW[4]` (motor running)
 - **LEDs:** `LED0` Machine ON, `LED1` Filling, `LED2` Washing, `LED3` Rinsing, `LED4` Draining, `LED5` Spinning, `LED6` Pause/Warning, `LED7` Complete
 - **7-Segment Display:** Programme (`P1`–`P4`), remaining time, and stage code (connected by Member 4)
