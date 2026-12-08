@@ -6,13 +6,19 @@ FPGA-Based Automatic Washing Machine Controller with Multiple Programmes and Fau
 
 ```text
 .
+├── README.md
+├── .gitignore
 ├── src/
-│   ├── programme_controller.v   # Member 1: P1-P4 selection and stage durations
+│   ├── washing_machine_top.v    # Top-level board wrapper for Phase 1 integration
 │   ├── washing_fsm.v            # Member 1: Main 10-state FSM
-│   └── cycle_controller.v       # Member 1: Top wrapper connecting FSM and programme controller
+│   ├── programme_controller.v   # Member 1: P1-P4 selection and stage durations
+│   └── cycle_controller.v       # Member 1: Wrapper connecting FSM and programme controller
 ├── sim/
 │   └── washing_fsm_tb.v         # Member 1: Simulation testbench
+├── constraints/
+│   └── nexys_a7.xdc             # Nexys A7 pin assignments
 └── docs/
+    ├── architecture.md          # System block diagram and team I/O mapping
     └── fsm_design.md            # State diagram, transition table, and module interface
 ```
 
@@ -37,5 +43,6 @@ FPGA-Based Automatic Washing Machine Controller with Multiple Programmes and Fau
 4. Click **Add Sources** (uncheck *Copy sources into project*):
    - **Design Sources**: add all `.v` files from `src/`
    - **Simulation Sources**: add `sim/washing_fsm_tb.v`
+   - **Constraints**: add `constraints/nexys_a7.xdc`
 5. In the **Sources** window, right-click `washing_fsm_tb` under *Simulation Sources* -> **Set as Top**.
 6. Click **Run Simulation -> Run Behavioral Simulation** to view the waveforms and Tcl Console output.
