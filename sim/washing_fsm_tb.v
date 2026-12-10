@@ -60,6 +60,8 @@ module washing_fsm_tb;
         .door_closed  (door_closed),
         .water_level  (water_level),
         .timer_done   (timer_done),
+        .soak_en      (1'b0),
+        .extra_rinse_en (1'b0),
         .timer_load   (timer_load),
         .timer_en     (timer_en),
         .stage_time   (stage_time),

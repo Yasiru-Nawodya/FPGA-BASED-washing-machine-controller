@@ -2,7 +2,8 @@
 
 module sensor_manager #(
     parameter integer STABLE_CYCLES = 1_000_000,
-    parameter integer MOTOR_GRACE_CYCLES = 300_000_000
+    parameter integer MOTOR_GRACE_CYCLES = 300_000_000,
+    parameter         LATCH_FAULTS = 1'b1
 ) (
     input wire clk, rst,
     input wire raw_door_closed, raw_overtemperature, raw_motor_running,
@@ -41,10 +42,12 @@ module sensor_manager #(
     always @(posedge clk or posedge rst) begin
         if (rst)
             fault_flags <= 0;
-        else
+        else if (LATCH_FAULTS)
             fault_flags <= fault_flags | observed_faults;
+        else
+            fault_flags <= observed_faults;
     end
 
-    assign fault = |(fault_flags | observed_faults);
+    assign fault = LATCH_FAULTS ? (|(fault_flags | observed_faults)) : (|observed_faults);
     assign warning = fault || ((state == 4'd2) && !door_closed);
 endmodule

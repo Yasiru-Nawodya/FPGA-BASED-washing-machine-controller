@@ -11,8 +11,9 @@ module member4_ui_tb;
     integer index;
     integer button_index;
     reg [3:0] state = 4;
-    reg paused = 0, warning = 0, cycle_done = 0;
-    reg [7:0] seconds = 255;
+    reg paused = 0, warning = 0, cycle_done = 0, door_open = 0, fault = 0;
+    reg [4:0] fault_flags = 5'b00000;
+    reg [7:0] seconds = 30;
     reg valid = 1;
     wire [7:0] led, an;
     wire [6:0] seg;
@@ -27,7 +28,10 @@ module member4_ui_tb;
                          .cycle_done(cycle_done), .led(led));
     sevenseg_controller #(.SCAN_CYCLES(4)) display (
         .clk(clk), .rst(rst), .prog_sel(2'd1), .state(state),
-        .remaining_seconds(seconds), .remaining_valid(valid), .an(an), .seg(seg), .dp(dp)
+        .paused(paused), .door_open(door_open),
+        .fault(fault), .fault_flags(fault_flags),
+        .remaining_seconds(seconds), .remaining_valid(valid),
+        .an(an), .seg(seg), .dp(dp)
     );
 
     always @(posedge clk)
@@ -40,12 +44,12 @@ module member4_ui_tb;
         integer ticks;
         begin
             ticks = 0;
-            while ((an !== expected_an) && (ticks < 32)) begin
+            while ((an !== expected_an) && (ticks < 40)) begin
                 @(negedge clk);
                 ticks = ticks + 1;
             end
             if (an !== expected_an || seg !== expected_seg || dp !== 1'b1)
-                $fatal(1, "Bad display digit %h: an=%h seg=%h", expected_an, an, seg);
+                $fatal(1, "Bad display digit %h: an=%h seg=%h expected=%h", expected_an, an, seg, expected_seg);
             @(negedge clk);
         end
     endtask
@@ -77,35 +81,70 @@ module member4_ui_tb;
         repeat (7) @(negedge clk);
         if (rst !== 1'b0) $fatal(1, "Reset did not release");
 
+        // Verify CLEAn 30 in Wash (state=4)
         if (led !== 8'h05) $fatal(1, "Wash LED");
-        check_digit(8'h7f, 7'h0c); // P
-        check_digit(8'hbf, 7'h24); // Programme 2
-        check_digit(8'hdf, 7'h7f); // Blank
-        check_digit(8'hef, 7'h12); // S
-        check_digit(8'hf7, 7'h19); // Stage 4
-        check_digit(8'hfb, 7'h24); // 255 hundreds
-        check_digit(8'hfd, 7'h12);
-        check_digit(8'hfe, 7'h12);
+        check_digit(8'h7f, 7'h46); // C
+        check_digit(8'hbf, 7'h47); // L
+        check_digit(8'hdf, 7'h06); // E
+        check_digit(8'hef, 7'h08); // A
+        check_digit(8'hf7, 7'h2b); // n
+        check_digit(8'hfb, 7'h7f); // Blank
+        check_digit(8'hfd, 7'h30); // 3
+        check_digit(8'hfe, 7'h40); // 0
 
-        valid = 0;
-        check_digit(8'hfb, 7'h3f);
-        check_digit(8'hfd, 7'h3f);
-        check_digit(8'hfe, 7'h3f);
+        // Verify Hot  Err (fault_flags[3] = overtemperature)
+        fault = 1;
+        fault_flags = 5'b01000;
+        check_digit(8'h7f, 7'h09); // H
+        check_digit(8'hbf, 7'h23); // o
+        check_digit(8'hdf, 7'h07); // t
+        check_digit(8'hfb, 7'h06); // E
+        check_digit(8'hfd, 7'h2f); // r
+        check_digit(8'hfe, 7'h2f); // r
+
+        // Verify doorOPEn alert
+        fault = 0;
+        fault_flags = 5'b00000;
+        door_open = 1;
         warning = 1;
         state = 2;
         @(negedge clk);
         if (led !== 8'h41) $fatal(1, "Warning LED");
+        check_digit(8'h7f, 7'h21); // d
+        check_digit(8'hbf, 7'h23); // o
+        check_digit(8'hdf, 7'h23); // o
+        check_digit(8'hef, 7'h2f); // r
+        check_digit(8'hf7, 7'h40); // O
+        check_digit(8'hfb, 7'h0c); // P
+        check_digit(8'hfd, 7'h06); // E
+        check_digit(8'hfe, 7'h2b); // n
+
+        // Verify PAUSE 30
+        door_open = 0;
         warning = 0;
         paused = 1;
         state = 7;
         @(negedge clk);
         if (led !== 8'h51) $fatal(1, "Drain and pause LEDs");
+        check_digit(8'h7f, 7'h0c); // P
+        check_digit(8'hbf, 7'h08); // A
+        check_digit(8'hdf, 7'h41); // U
+        check_digit(8'hef, 7'h12); // S
+        check_digit(8'hf7, 7'h06); // E
+
+        // Verify donE (state=9)
         paused = 0;
         cycle_done = 1;
+        valid = 0;
         state = 9;
         @(negedge clk);
         if (led !== 8'h81) $fatal(1, "Complete LED");
-        $display("PASS: Member 4 buttons, reset, LEDs and display");
+        check_digit(8'hdf, 7'h21); // d
+        check_digit(8'hef, 7'h23); // o
+        check_digit(8'hf7, 7'h2b); // n
+        check_digit(8'hfb, 7'h06); // E
+
+        $display("PASS: Member 4 buttons, reset, LEDs, and real-word + fault display");
         $finish;
     end
 endmodule

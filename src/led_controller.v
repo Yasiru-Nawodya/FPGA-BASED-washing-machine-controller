@@ -7,7 +7,7 @@ module led_controller (
 );
     assign led[0] = 1'b1;
     assign led[1] = (state == 4'd3);
-    assign led[2] = (state == 4'd4);
+    assign led[2] = (state == 4'd4) || (state == 4'd10);
     assign led[3] = (state == 4'd6);
     assign led[4] = (state == 4'd5) || (state == 4'd7);
     assign led[5] = (state == 4'd8);
